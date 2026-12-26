@@ -103,6 +103,7 @@ chuva() {
     faltando="$(meses_faltando)"
     [[ -z "$faltando" ]] && break
     (( tentativa > 1 )) && sleep 10
+    # shellcheck disable=SC2016  # quem lê o $1 é o bash de dentro
     xargs -P "$PARALELOS" -I{} bash -c 'recortar_mes "$1"' _ {} <<< "$faltando"
   done
   # O mês mais recente pode ainda não ter sido publicado. Mais de um faltando é falha.
