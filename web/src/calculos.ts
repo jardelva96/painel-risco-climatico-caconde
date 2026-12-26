@@ -1,7 +1,7 @@
 import type { MesClima } from "./api";
 
 export const NIVEIS = [
-  { nome: "Normal", icone: "✓", classe: "normal" },
+  { nome: "Sem alerta", icone: "✓", classe: "normal" },
   { nome: "Atenção", icone: "!", classe: "atencao" },
   { nome: "Alerta", icone: "▲", classe: "alerta" },
   { nome: "Alerta máximo", icone: "■", classe: "maximo" },

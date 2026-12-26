@@ -3,6 +3,7 @@
 # Dos arquivos grandes (CHIRPS, relevo e cobertura do solo) lê só o recorte da
 # região, direto da internet, usando o /vsicurl do GDAL.
 # Pode ser interrompido e repetido: o que já foi baixado é pulado.
+# Com ATUALIZAR=1, busca de novo o que muda com o tempo (temperatura, PIB e café).
 set -euo pipefail
 
 DADOS="${DADOS:-$(cd "$(dirname "$0")/.." && pwd)/dados}"
@@ -24,9 +25,9 @@ export GDAL_HTTP_MAX_RETRY=5 GDAL_HTTP_RETRY_DELAY=3 GDAL_HTTP_TIMEOUT=60
 mkdir -p "$BRUTOS/chuva"
 avisar() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 
-baixar() { # baixar <url> <destino>
+baixar() { # baixar <url> <destino> [de novo, mesmo que já exista]
   local url="$1" destino="$2"
-  [[ -s "$destino" ]] && return 0
+  [[ -s "$destino" && -z "${3:-}" ]] && return 0
   curl --fail --silent --show-error --location --globoff \
        --retry 4 --retry-delay 3 --max-time 900 -o "$destino.parcial" "$url"
   mv "$destino.parcial" "$destino"
@@ -48,14 +49,14 @@ tabelas_sidra() {
   baixar "$api/9514/periodos/2022/variaveis/93?$local_&classificacao=2[6794]|287[100362,93070,93095,93096,93097,93098,49108,49109,60040,60041,6653]" "$BRUTOS/populacao_idade.json"
   baixar "$api/9923/periodos/2022/variaveis/93?$local_&classificacao=1[1,2]" "$BRUTOS/populacao_situacao.json"
   baixar "$api/6803/periodos/2022/variaveis/381?$local_&classificacao=1821[72129,72144]" "$BRUTOS/abastecimento_agua.json"
-  baixar "$api/5938/periodos/-6/variaveis/37|498|513|517|6575|525?$local_" "$BRUTOS/pib.json"
-  baixar "$api/1613/periodos/all/variaveis/2313|214|112|215?$local_&classificacao=82[2723]" "$BRUTOS/cafe.json"
+  baixar "$api/5938/periodos/-6/variaveis/37|498|513|517|6575|525?$local_" "$BRUTOS/pib.json" "${ATUALIZAR:-}"
+  baixar "$api/1613/periodos/all/variaveis/2313|214|112|215?$local_&classificacao=82[2723]" "$BRUTOS/cafe.json" "${ATUALIZAR:-}"
 }
 
 temperatura() {
   local fim; fim="$(date -d '10 days ago' +%Y%m%d)"
   baixar "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,T2M_MIN,RH2M&community=AG&longitude=$LON&latitude=$LAT&start=${PRIMEIRO_ANO}0101&end=$fim&format=NETCDF" \
-         "$BRUTOS/temperatura_diaria.nc"
+         "$BRUTOS/temperatura_diaria.nc" "${ATUALIZAR:-}"
 }
 
 relevo_e_cobertura() {

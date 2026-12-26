@@ -21,6 +21,7 @@ services:
       retries: 20
 
   carga:
+    image: painel-caconde-etl
     build: { context: ., dockerfile: etl/Dockerfile }
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@banco:5432/${POSTGRES_DB}
@@ -42,6 +43,7 @@ services:
       - "127.0.0.1:${PORTA_GEOSERVER:-8086}:8080"
 
   publicacao:
+    image: painel-caconde-etl
     build: { context: ., dockerfile: etl/Dockerfile }
     command: ["bash", "/app/scripts/publicar-geoserver.sh"]
     environment:

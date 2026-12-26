@@ -1,4 +1,4 @@
--- Nível de cada mês: 0 normal, 1 atenção, 2 alerta, 3 alerta máximo.
+-- Nível de cada mês: 0 sem alerta, 1 atenção, 2 alerta, 3 alerta máximo.
 CREATE VIEW nivel_mensal AS
 SELECT c.*,
        CASE WHEN c.spi_3 IS NOT NULL THEN coalesce(seca.nivel, 0) END       AS nivel_seca,

@@ -24,8 +24,7 @@ rest() { # rest <método> <caminho> [opções do curl]
 existe() { rest GET "$1.json" -o /dev/null 2>/dev/null; }
 
 esperar_geoserver() {
-  local tentativa
-  for tentativa in $(seq 1 60); do
+  for _ in $(seq 1 60); do
     if rest GET about/version.json -o /dev/null 2>/dev/null; then return 0; fi
     sleep 3
   done
