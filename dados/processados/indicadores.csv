@@ -1,0 +1,13 @@
+codigo,nome,valor,unidade,ano,fonte
+populacao,População,17101.0,pessoas,2022,"IBGE, tabela 9514"
+criancas,Crianças de 0 a 4 anos,985.0,pessoas,2022,"IBGE, tabela 9514"
+idosos,60 anos ou mais,3812.0,pessoas,2022,"IBGE, tabela 9514"
+rural,Moram na zona rural,5269.0,pessoas,2022,"IBGE, tabela 9923"
+sem_rede_agua,Domicílios que não usam a rede de água,1863.0,domicílios,2022,"IBGE, tabela 6803"
+domicilios,Domicílios ocupados,6212.0,domicílios,2022,"IBGE, tabela 6803"
+pib,PIB,574395.0,mil reais,2021,"IBGE, tabela 5938"
+vab,Valor adicionado total,551938.0,mil reais,2021,"IBGE, tabela 5938"
+vab_agro,Agropecuária,249083.0,mil reais,2021,"IBGE, tabela 5938"
+vab_industria,Indústria,33499.0,mil reais,2021,"IBGE, tabela 5938"
+vab_servicos,Serviços,185526.0,mil reais,2021,"IBGE, tabela 5938"
+vab_publico,Setor público,83831.0,mil reais,2021,"IBGE, tabela 5938"

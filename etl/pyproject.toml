@@ -1,0 +1,15 @@
+[project]
+name = "painel-etl"
+version = "1.0.0"
+description = "Processamento dos dados de seca, calor e exposição de Caconde (SP)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

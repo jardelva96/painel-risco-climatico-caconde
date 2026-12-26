@@ -1,0 +1,81 @@
+name: painel-caconde
+
+services:
+  banco:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - ./banco/01-esquema.sql:/docker-entrypoint-initdb.d/20-esquema.sql:ro
+      - ./banco/02-consultas.sql:/docker-entrypoint-initdb.d/21-consultas.sql:ro
+    ports:
+      - "127.0.0.1:${PORTA_BANCO:-5436}:5432"
+    healthcheck:
+      # Pelo TCP: durante a criação do esquema o banco só aceita conexão local.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  carga:
+    build: { context: ., dockerfile: etl/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@banco:5432/${POSTGRES_DB}
+    volumes:
+      - ./dados:/app/dados
+    depends_on:
+      banco: { condition: service_healthy }
+
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.28.2
+    environment:
+      SKIP_DEMO_DATA: "true"
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD}
+      EXTRA_JAVA_OPTS: -Xms256m -Xmx1g
+    volumes:
+      - geoserver:/opt/geoserver_data
+    ports:
+      - "127.0.0.1:${PORTA_GEOSERVER:-8086}:8080"
+
+  publicacao:
+    build: { context: ., dockerfile: etl/Dockerfile }
+    command: ["bash", "/app/scripts/publicar-geoserver.sh"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD}
+    volumes:
+      - ./dados:/app/dados:ro
+      - ./geoserver:/app/geoserver:ro
+    depends_on:
+      carga: { condition: service_completed_successfully }
+      geoserver: { condition: service_started }
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@banco:5432/${POSTGRES_DB}
+    depends_on:
+      carga: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/saude"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  painel:
+    build: ./web
+    ports:
+      - "${PORTA_PAINEL:-8085}:80"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  banco:
+  geoserver:
